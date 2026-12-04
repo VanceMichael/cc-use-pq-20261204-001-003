@@ -1,0 +1,207 @@
+{
+  "workers": [
+    {
+      "id": "sched",
+      "role": "planner"
+    },
+    {
+      "id": "chief",
+      "role": "manager"
+    },
+    {
+      "id": "aud",
+      "role": "desk"
+    },
+    {
+      "id": "tech",
+      "role": "operator"
+    },
+    {
+      "id": "aud2",
+      "role": "desk"
+    },
+    {
+      "id": "tech2",
+      "role": "operator"
+    },
+    {
+      "id": "screen",
+      "role": "observer"
+    }
+  ],
+  "stages": [
+    {
+      "id": "hall",
+      "name": "小舞台",
+      "kind": "platform",
+      "audienceCap": 50,
+      "turnSeconds": 12,
+      "supported": [
+        "lighting",
+        "sound",
+        "projection",
+        "movement",
+        "narration"
+      ],
+      "entrance": "foyer"
+    },
+    {
+      "id": "side",
+      "name": "侧舞台",
+      "kind": "platform",
+      "audienceCap": 50,
+      "turnSeconds": 12,
+      "supported": [
+        "lighting",
+        "sound",
+        "projection",
+        "movement",
+        "narration"
+      ],
+      "entrance": "foyer"
+    },
+    {
+      "id": "annex",
+      "name": "附演区",
+      "kind": "platform",
+      "audienceCap": 50,
+      "turnSeconds": 12,
+      "supported": [
+        "lighting",
+        "sound",
+        "projection",
+        "movement",
+        "narration"
+      ],
+      "entrance": "other"
+    }
+  ],
+  "devices": [
+    {
+      "id": "light",
+      "name": "灯光台",
+      "kind": "lighting",
+      "stages": [
+        "hall",
+        "side"
+      ],
+      "setupSeconds": 5,
+      "removeSeconds": 5
+    },
+    {
+      "id": "projector",
+      "name": "投影机",
+      "kind": "projection",
+      "stages": [
+        "hall",
+        "side",
+        "annex"
+      ],
+      "setupSeconds": 5,
+      "removeSeconds": 5
+    },
+    {
+      "id": "amp",
+      "name": "声台",
+      "kind": "sound",
+      "stages": [
+        "hall",
+        "side",
+        "annex"
+      ],
+      "setupSeconds": 5,
+      "removeSeconds": 5
+    },
+    {
+      "id": "other-light",
+      "name": "侧灯",
+      "kind": "lighting",
+      "stages": [
+        "annex",
+        "side"
+      ],
+      "setupSeconds": 5,
+      "removeSeconds": 5
+    }
+  ],
+  "editions": [
+    {
+      "production": "puppet",
+      "version": 1,
+      "label": "提线片段",
+      "duration": 120,
+      "stageKind": "platform",
+      "minimumCrew": 2,
+      "pack": "pack-1",
+      "cues": [
+        {
+          "id": "lamp",
+          "kind": "lighting",
+          "title": "亮灯",
+          "at": 0,
+          "after": [],
+          "critical": true
+        },
+        {
+          "id": "voice",
+          "kind": "narration",
+          "title": "提示",
+          "at": 5,
+          "after": [
+            "lamp"
+          ],
+          "critical": false
+        },
+        {
+          "id": "screen",
+          "kind": "projection",
+          "title": "主段提示",
+          "at": 15,
+          "after": [
+            "lamp"
+          ],
+          "critical": true
+        }
+      ]
+    },
+    {
+      "production": "puppet",
+      "version": 2,
+      "label": "小戏换景",
+      "duration": 150,
+      "stageKind": "platform",
+      "minimumCrew": 2,
+      "pack": "pack-2",
+      "cues": [
+        {
+          "id": "lamp",
+          "kind": "lighting",
+          "title": "亮灯",
+          "at": 0,
+          "after": [],
+          "critical": true
+        },
+        {
+          "id": "voice",
+          "kind": "narration",
+          "title": "提示",
+          "at": 5,
+          "after": [
+            "lamp"
+          ],
+          "critical": false
+        },
+        {
+          "id": "screen",
+          "kind": "sound",
+          "title": "主段提示",
+          "at": 15,
+          "after": [
+            "lamp"
+          ],
+          "critical": true
+        }
+      ]
+    }
+  ]
+}
