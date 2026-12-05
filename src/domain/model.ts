@@ -2,6 +2,7 @@
 import type {PackLog} from '../show/pack.js';
 
 import type {Handover} from '../show/handover.js';
+import type {Transfer} from '../show/transfer.js';
 
 export type StageKind = 'platform'|'floor'|'street';
 export type CueKind = 'lighting'|'sound'|'projection'|'movement'|'narration';
@@ -159,6 +160,7 @@ export interface State {
   notices:Notice[];
   receipts:Receipt[];
   handovers:Handover[];
+  transfers:Transfer[];
 }
 
 export type Change = {type:string;subject:string;data:unknown};

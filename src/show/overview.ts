@@ -3,6 +3,7 @@ import {check,find} from '../domain/input.js';
 import {recent,type State,type Turn} from '../domain/model.js';
 import {collisions,reservations,verifySlot} from '../program/capacity.js';
 import {deviceIssue,gate,inside,openTurns,pendingCues} from './readiness.js';
+import {transferBoard} from './transfer.js';
 
 function closed(t:Turn) {
   return t.status==='closed'||t.status==='cancelled';
@@ -35,6 +36,7 @@ export function turnOverview(state:State,id:string,at:number) {
     id:t.id,programme:t.programme,programmeVersion:t.edition.version,pack:t.edition.pack,
     status:t.status,ready,elapsed,
     crowd:{inside:inside(t),in:t.ticketedIn,out:t.ticketedOut,capacity:t.slot.capacity,denied:t.denied},
+    transfers:transferBoard(state,t.id,at),
     curtains:{openedAt:t.createdAt,startedAt:t.actualStart,endedAt:t.actualEnd,
       earliestClear:t.actualEnd===null?null:t.actualEnd+stage.turnSeconds,
       clearedAt:t.status==='closed'?t.changedAt:null},

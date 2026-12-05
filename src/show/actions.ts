@@ -6,6 +6,7 @@ import {selectSlot} from '../program/decide.js';
 import {verifySlot} from '../program/capacity.js';
 import {notify,optionalBody} from '../bulletin/feed.js';
 import {deviceIssue,gate,inside,openTurns,pendingCues} from './readiness.js';
+import {settlePromisesOnEnd,spareCommitted,transferSummary} from './transfer.js';
 
 function publicEvent(s:State,ctx:Context,t:Turn,kind:Parameters<typeof notify>[2]['kind'],body:string) {
   notify(s,ctx,{kind,slot:t.slot.id,title:t.edition.label,body,programme:t.programme});
@@ -60,7 +61,8 @@ export function admission(s:State,ctx:Context,t:Turn,raw:unknown) {
     check(n<=inside(t),'underflow','退场数不能超过在场人数');
     t.ticketedOut+=n;
   } else {
-    if (t.status!=='admission'||t.admissionClosed||inside(t)+n>t.slot.capacity) {
+    // 已答应留给转场观众的位置不能发给新观众：按承诺口径核容量。
+    if (t.status!=='admission'||t.admissionClosed||spareCommitted(s,t.id)<n) {
       const reason=t.admissionClosed||t.status!=='admission'?'doors-closed':'capacity';
       t.denied.push({at:ctx.at,code:reason,quantity:n});
       note(ctx,'admission-denied',t.id,{reason,requested:n});
@@ -70,6 +72,16 @@ export function admission(s:State,ctx:Context,t:Turn,raw:unknown) {
   }
   note(ctx,'headcount',t.id,{kind,quantity:n,inside:inside(t)});
   return {accepted:true,inside:inside(t)};
+}
+
+// 暂停恢复后由负责人重新开放入口：仅开门准备中的场次可重新接纳新观众。
+export function reopenAdmission(s:State,ctx:Context,t:Turn) {
+  check(t.status==='admission','run-state','仅进场准备中的场次可重开入口');
+  check(t.admissionClosed,'doors-open','入口当前处于开放状态');
+  t.admissionClosed=false;
+  t.changedAt=ctx.at;
+  note(ctx,'admission-reopen',t.id,{spare:spareCommitted(s,t.id)});
+  return {accepted:true,admissionClosed:t.admissionClosed,spare:spareCommitted(s,t.id)};
 }
 
 export function startShow(s:State,ctx:Context,t:Turn) {
@@ -145,6 +157,7 @@ export function endShow(s:State,ctx:Context,t:Turn,raw:unknown) {
   t.changedAt=ctx.at;
   t.actualEnd=ctx.at;
   t.admissionClosed=true;
+  settlePromisesOnEnd(s,ctx,t);
   t.messages.push({at:ctx.at,kind,body:why??'全部关键提示已办结',actor:ctx.actor.id});
   publicEvent(s,ctx,t,kind==='complete'?'completed':'cancelled',
     kind==='complete'?'本场结束，请依次离场':'本场终止，请依次离场');
@@ -156,6 +169,9 @@ export function clearStage(s:State,ctx:Context,t:Turn,raw:unknown) {
   const d=shape(raw,['basis']);
   check(t.status==='clearance','run-state','仅进入清场后可确认');
   check(inside(t)===0,'occupants','现场仍有登记未离场人员');
+  // 原场仍承诺接人时，即使一时没人也只能暂时关门，不能把舞台交给下一场。
+  const pending=transferSummary(s,t.id).active;
+  check(pending.length===0,'transfer-open','仍有未办结的转场/返回承诺，舞台不能释放');
   const justification=string(d.basis,'清场回执',400);
   const stage=find(s.stages,t.slot.stage,'舞台');
   check(ctx.at>=t.actualEnd!+stage.turnSeconds,'turn-time','尚在最低清场时间内');
